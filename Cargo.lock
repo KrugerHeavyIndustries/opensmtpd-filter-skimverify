@@ -366,7 +366,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "filter-skimverify"
-version = "0.1.0"
+version = "0.2.1"
 dependencies = [
  "clap",
  "mail-auth",
@@ -958,8 +958,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "opensmtpd-filter"
-version = "0.1.0"
-source = "git+https://github.com/KrugerHeavyIndustries/opensmtpd-filter_rs#6df7bf2c5f9169cc6e09286014aee81ffacf4fab"
+version = "0.2.0"
 
 [[package]]
 name = "openssl-probe"
