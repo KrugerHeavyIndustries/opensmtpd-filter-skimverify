@@ -959,6 +959,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 [[package]]
 name = "opensmtpd-filter"
 version = "0.2.0"
+source = "git+https://github.com/KrugerHeavyIndustries/opensmtpd-filter_rs?tag=v0.2.0#e49e36d3758e6d12fe2bace7c03cd051cce4676a"
 
 [[package]]
 name = "openssl-probe"
