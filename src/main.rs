@@ -31,7 +31,7 @@ struct DkimVerifyFilter {
     config: Config,
     authenticator: MessageAuthenticator,
     rt: tokio::runtime::Runtime,
-    message_lines: HashMap<u64, Vec<String>>,
+    message_lines: HashMap<u64, Vec<Vec<u8>>>,
     pending_results: HashMap<u64, VerificationResult>,
 }
 
@@ -45,14 +45,14 @@ impl DkimVerifyFilter {
 }
 
 impl Filter for DkimVerifyFilter {
-    fn on_filter_data_line(&mut self, session: &Session, line: &str) -> Vec<String> {
+    fn on_filter_data_line(&mut self, session: &Session, line: &[u8]) -> Vec<Vec<u8>> {
         let reqid = session.reqid;
 
-        if line != "." {
+        if line != b"." {
             self.message_lines
                 .entry(reqid)
                 .or_default()
-                .push(line.to_string());
+                .push(line.to_vec());
             return vec![];
         }
 
@@ -83,14 +83,10 @@ impl Filter for DkimVerifyFilter {
         }
 
         let mut output = Vec::with_capacity(lines.len() + 3);
-        output.push(auth_header);
-        output.push(received_spf_header);
-
-        for msg_line in &lines {
-            output.push(msg_line.clone());
-        }
-
-        output.push(".".to_string());
+        output.push(auth_header.into_bytes());
+        output.push(received_spf_header.into_bytes());
+        output.extend(lines);
+        output.push(b".".to_vec());
         output
     }
 
@@ -164,12 +160,12 @@ fn main() -> ExitCode {
     runner.run()
 }
 
-fn build_raw_message(lines: &[String]) -> Vec<u8> {
+fn build_raw_message(lines: &[Vec<u8>]) -> Vec<u8> {
     let mut raw = Vec::new();
     for line in lines {
         // smtpd hands filters dot-stuffed lines (RFC 5321 §4.5.2); undo it for verification
-        let line = line.strip_prefix('.').unwrap_or(line);
-        raw.extend_from_slice(line.as_bytes());
+        let line = line.strip_prefix(b".").unwrap_or(line);
+        raw.extend_from_slice(line);
         raw.extend_from_slice(b"\r\n");
     }
     raw
@@ -181,10 +177,19 @@ mod tests {
 
     #[test]
     fn test_build_raw_message_unstuffs_leading_dot() {
-        let lines = ["Subject: x", "", "..composed { }", "...", "plain"].map(String::from);
+        let lines = ["Subject: x", "", "..composed { }", "...", "plain"].map(|l| l.as_bytes().to_vec());
         assert_eq!(
             build_raw_message(&lines),
             b"Subject: x\r\n\r\n.composed { }\r\n..\r\nplain\r\n"
+        );
+    }
+
+    #[test]
+    fn test_build_raw_message_preserves_8bit_bytes() {
+        let lines = [b"Subject: x".to_vec(), b"".to_vec(), b"Caf\xe9".to_vec()];
+        assert_eq!(
+            build_raw_message(&lines),
+            b"Subject: x\r\n\r\nCaf\xe9\r\n"
         );
     }
 }

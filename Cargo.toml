@@ -5,7 +5,7 @@ edition = "2021"
 description = "OpenSMTPD filter for DKIM signature verification and SPF alignment checking"
 
 [dependencies]
-opensmtpd-filter = { git = "https://github.com/KrugerHeavyIndustries/opensmtpd-filter_rs" }
+opensmtpd-filter = { git = "https://github.com/KrugerHeavyIndustries/opensmtpd-filter_rs", tag = "v0.2.0" }
 mail-auth = { version = "0.15.1" }
 tokio = { version = "1", features = ["rt", "net"] }
 clap = { version = "4", features = ["derive"] }
